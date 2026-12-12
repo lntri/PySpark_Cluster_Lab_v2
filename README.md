@@ -4,6 +4,12 @@ Bài thực hành môn **Big Data in Machine Learning** (TTTH): dựng cụm **S
 
 Cụm gồm 9 container: 1 NameNode, 2 DataNode, 1 Spark Master, 3 Worker, 1 JupyterLab (Driver). Mọi cổng chỉ mở trên `127.0.0.1`.
 
+## Mô hình tổng quan
+
+![Mô hình tổng quan hệ thống PySpark Cluster Lab v2](docs/kien-truc.svg)
+
+Bạn viết code trong notebook (Driver). Spark Master chia việc cho 3 Worker, còn dữ liệu nằm trên HDFS, được chia thành các khối 64 MB và lưu 2 bản sao trên 2 DataNode.
+
 ## Yêu cầu
 
 - Docker Desktop (hoặc Docker Engine + Compose v2) đang chạy
@@ -18,6 +24,7 @@ hadoop/                Dockerfile + cấu hình HDFS
 spark/                 Dockerfile cho Master/Worker và Jupyter
 data/                  ratings_Beauty.csv (dữ liệu của bài)
 notebooks/             Ex2_Recommendation_Project_Beauty_v2.ipynb
+docs/                  Hình mô hình tổng quan (kien-truc.svg)
 ```
 
 ## Các bước chạy
