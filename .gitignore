@@ -1,0 +1,10 @@
+# Rac cua he dieu hanh / Jupyter
+.DS_Store
+.ipynb_checkpoints/
+.Trash-*/
+
+# Tai lieu kiem chung noi bo cua giang vien (khong phai bai cho hoc vien)
+kiem_chung/
+
+# Notebook ban da chay (tu sinh)
+*_da_chay.ipynb

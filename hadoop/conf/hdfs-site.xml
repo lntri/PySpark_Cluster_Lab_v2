@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <!-- Kich thuoc khoi 64 MB (mac dinh 128 MB): file du lieu 82 MB se chia thanh 2 khoi -->
+  <property>
+    <name>dfs.blocksize</name>
+    <value>64m</value>
+  </property>
+  <!-- Moi khoi luu 2 ban, vi cum co 2 DataNode -->
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+  <!-- Thu muc NameNode luu metadata (gan volume "namenode") -->
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file:///hadoop/dfs/name</value>
+  </property>
+  <!-- Thu muc DataNode luu cac khoi (gan volume "datanode1", "datanode2") -->
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file:///hadoop/dfs/data</value>
+  </property>
+  <!-- Chi dung cho lab: tat kiem tra quyen de Jupyter va Worker ghi duoc vao HDFS -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+  <!-- Trong mang Docker, khong doi chieu ten may nguoc tu dia chi IP khi DataNode dang ky -->
+  <property>
+    <name>dfs.namenode.datanode.registration.ip-hostname-check</name>
+    <value>false</value>
+  </property>
+</configuration>

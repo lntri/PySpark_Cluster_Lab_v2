@@ -1,0 +1,121 @@
+# PySpark Cluster Lab v2 (TTTH - Big Data in Machine Learning)
+# Spark 4.3.0 (Standalone) + Hadoop HDFS 3.5.0 + Java 17 + Python 3.12
+# Moi cong chi mo tren 127.0.0.1: chi may cua ban truy cap duoc, khong lo ra mang ngoai.
+
+x-spark-image: &spark-image
+  build:
+    context: ./spark
+    target: spark
+  image: bigdata-lab/spark:4.3.0
+
+x-spark-worker: &spark-worker
+  <<: *spark-image
+  depends_on:
+    - spark-master
+  environment: &worker-env
+    SPARK_DAEMON_MEMORY: "512m"    # bo nho cua chinh tien trinh Worker (khong tinh executor)
+    SPARK_WORKER_CORES: "2"        # so core moi Worker gop cho cum
+    SPARK_WORKER_MEMORY: "2g"      # bo nho moi Worker gop cho cum
+    SPARK_PUBLIC_DNS: localhost    # de cac link tren giao dien web mo duoc tu trinh duyet
+
+services:
+  # ---------------- HDFS ----------------
+  namenode:
+    build: ./hadoop
+    image: bigdata-lab/hadoop:3.5.0
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: "512m"  # gioi han bo nho JVM cua NameNode
+    ports:
+      - "127.0.0.1:9870:9870"      # giao dien web NameNode
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode:/hadoop/dfs/name  # metadata, giu lai khi tat cum
+      - ./data:/data:ro            # thu muc data tren may ban, chi doc
+
+  datanode1:
+    image: bigdata-lab/hadoop:3.5.0
+    hostname: datanode1
+    command: ["hdfs", "datanode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: "512m"  # gioi han bo nho JVM cua DataNode
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode1:/hadoop/dfs/data
+
+  datanode2:
+    image: bigdata-lab/hadoop:3.5.0
+    hostname: datanode2
+    command: ["hdfs", "datanode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: "512m"  # gioi han bo nho JVM cua DataNode
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode2:/hadoop/dfs/data
+
+  # ---------------- Spark Standalone ----------------
+  spark-master:
+    <<: *spark-image
+    hostname: spark-master
+    command: ["spark-class", "org.apache.spark.deploy.master.Master",
+              "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+    environment:
+      SPARK_PUBLIC_DNS: localhost
+      SPARK_DAEMON_MEMORY: "512m"  # bo nho cua tien trinh Master
+    ports:
+      - "127.0.0.1:8080:8080"      # giao dien web Master
+
+  spark-worker-1:
+    <<: *spark-worker
+    hostname: spark-worker-1
+    command: ["spark-class", "org.apache.spark.deploy.worker.Worker",
+              "--webui-port", "8081", "spark://spark-master:7077"]
+    ports:
+      - "127.0.0.1:8081:8081"
+
+  spark-worker-2:
+    <<: *spark-worker
+    hostname: spark-worker-2
+    command: ["spark-class", "org.apache.spark.deploy.worker.Worker",
+              "--webui-port", "8082", "spark://spark-master:7077"]
+    ports:
+      - "127.0.0.1:8082:8082"
+
+  spark-worker-3:
+    <<: *spark-worker
+    hostname: spark-worker-3
+    command: ["spark-class", "org.apache.spark.deploy.worker.Worker",
+              "--webui-port", "8083", "spark://spark-master:7077"]
+    ports:
+      - "127.0.0.1:8083:8083"
+
+  # ---------------- Driver ----------------
+  jupyter:
+    build:
+      context: ./spark
+      target: jupyter
+    image: bigdata-lab/jupyter:4.3.0
+    hostname: jupyter
+    environment:
+      SPARK_PUBLIC_DNS: localhost
+    depends_on:
+      - spark-master
+      - namenode
+    ports:
+      - "127.0.0.1:8888:8888"      # JupyterLab
+      - "127.0.0.1:4040:4040"      # giao dien web cua ung dung Spark dang chay
+    volumes:
+      - ./notebooks:/home/lab/notebooks
+
+volumes:
+  namenode:
+  datanode1:
+  datanode2:
