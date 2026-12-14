@@ -4,8 +4,13 @@
 # Ca hai dung chung Java 17, Python 3.12 va PySpark 4.3.0, nen Driver va Worker luon trung phien ban.
 FROM eclipse-temurin:17-jre-noble AS spark
 
+# Mui gio Viet Nam: log, Spark UI, current_timestamp()... deu theo Asia/Ho_Chi_Minh (UTC+7)
+# (image jupyter ke thua tu stage nay nen cung nhan mui gio)
+ENV TZ=Asia/Ho_Chi_Minh
+
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 python3-venv procps \
+ && apt-get install -y --no-install-recommends python3 python3-venv procps tzdata \
+ && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
  && rm -rf /var/lib/apt/lists/*
 
 # Goi pyspark tren PyPI chua day du Spark 4.3.0 (spark-class, cac file jar, vi du pi.py), nang khoang 456 MB.
@@ -17,7 +22,11 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 ENV PATH=/opt/venv/bin:$PATH \
     SPARK_HOME=/opt/venv/lib/python3.12/site-packages/pyspark \
-    PYSPARK_PYTHON=/opt/venv/bin/python
+    PYSPARK_PYTHON=/opt/venv/bin/python \
+    SPARK_CONF_DIR=/opt/spark-conf
+
+# Cau hinh log4j2 rieng: an canh bao NativeCodeLoader (vo hai), giu log muc WARN
+COPY log4j2.properties /opt/spark-conf/log4j2.properties
 
 # Duong dan ngan toi cac vi du co san cua Spark (pi.py dung o Tap 3)
 RUN ln -s "$SPARK_HOME/examples" /opt/spark-examples \

@@ -5,8 +5,12 @@ FROM eclipse-temurin:17-jre-noble
 ARG HADOOP_VERSION=3.5.0
 ARG TARGETARCH
 
+# Mui gio Viet Nam: log, "Last contact", date... deu hien gio Asia/Ho_Chi_Minh (UTC+7)
+ENV TZ=Asia/Ho_Chi_Minh
+
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl procps \
+ && apt-get install -y --no-install-recommends curl procps tzdata \
+ && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
  && rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \
