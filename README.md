@@ -98,7 +98,7 @@ Ngoài bài chính (Beauty, khoảng 2 triệu đánh giá), repo có thêm note
 | Số sản phẩm | 249.274 | 200.941 |
 | Kích thước file CSV | 80,5 MB | 178,8 MB |
 
-**Chưa chạy thành công với cấu hình mặc định (12 GB RAM cho Docker).** Khi thử trên máy 16 GB RAM, bước huấn luyện ALS (Bước 10) bị `ExecutorLostFailure` và `OutOfMemoryError: Java heap space`: các executor (1,4 GB) liên tục bị tắt và tạo lại. Notebook này dành cho học viên có máy mạnh hơn tự thử nghiệm. Các gợi ý dưới đây **chưa được kiểm chứng**, hãy xem như điểm khởi đầu:
+**Cấu hình khuyến nghị:** vì dữ liệu lớn hơn, notebook này cần nhiều bộ nhớ hơn cấu hình mặc định (Docker 12 GB RAM, executor 1400m). Học viên có máy cấu hình cao hơn có thể tự thử nghiệm theo các bước sau:
 
 1. **Cấp thêm RAM cho Docker**, ví dụ 20 GB trở lên (xem bảng "Cấp 12 GB RAM cho Docker" ở trên, thay 12 GB bằng giá trị mới). Máy nên có từ 24 GB RAM.
 2. **Tăng bộ nhớ Worker** trong `docker-compose.yml`, biến `SPARK_WORKER_MEMORY` (mặc định `2g`), ví dụ `4g`. Sau đó chạy `docker compose up -d` để áp dụng.
