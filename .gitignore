@@ -8,3 +8,6 @@ kiem_chung/
 
 # Notebook ban da chay (tu sinh)
 *_da_chay.ipynb
+
+# File du lieu Movies_and_TV (178 MB, vuot gioi han 100 MB moi file cua GitHub): tai rieng, chep vao data/
+data/ratings_Movies_and_TV.csv
