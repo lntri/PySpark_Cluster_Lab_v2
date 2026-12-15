@@ -34,7 +34,7 @@ Máy 16 GB RAM chỉ còn khoảng 4 GB cho hệ điều hành, nên hãy đóng
 docker-compose.yml     Định nghĩa toàn bộ cụm
 hadoop/                Dockerfile + cấu hình HDFS
 spark/                 Dockerfile cho Master/Worker và Jupyter
-data/                  ratings_Beauty.csv (dữ liệu của bài); ratings_Movies_and_TV.csv không có trong repo (xem mục Mở rộng)
+data/                  Thư mục đặt dữ liệu: file CSV không có trong repo, cần tải về (xem bước 0)
 notebooks/             Ex2_Recommendation_Project_Beauty_v2.ipynb, Ex2_Recommendation_Project_Movies_and_TV_v2.ipynb
 docs/                  Hình mô hình tổng quan (kien-truc.svg)
 ```
@@ -44,6 +44,11 @@ docs/                  Hình mô hình tổng quan (kien-truc.svg)
 Chạy mọi lệnh tại thư mục gốc của repo.
 
 ```bash
+# 0. Tải dữ liệu về thư mục data/ (file CSV không nằm trong repo; trên Windows PowerShell dùng curl.exe)
+curl -L -o data/ratings_Beauty.csv https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/ratings_Beauty.csv
+# Chỉ cần cho notebook Movies_and_TV (xem mục Mở rộng):
+curl -L -o data/ratings_Movies_and_TV.csv https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/ratings_Movies_and_TV.csv
+
 # 1. Dựng image (lần đầu mất vài phút)
 docker compose build
 
@@ -55,7 +60,7 @@ docker compose up -d namenode datanode1 datanode2
 docker compose exec namenode hdfs dfsadmin -report          # chờ thấy "Live datanodes (2)"
 docker compose exec namenode hdfs dfs -mkdir -p /data
 docker compose exec namenode hdfs dfs -put /data/ratings_Beauty.csv /data/
-docker compose exec namenode hdfs dfs -put /data/ratings_Movies_and_TV.csv /data/   # chỉ cần cho notebook Movies_and_TV (phải tự tải file về data/ trước, xem mục Mở rộng)
+docker compose exec namenode hdfs dfs -put /data/ratings_Movies_and_TV.csv /data/   # chỉ cần cho notebook Movies_and_TV (xem mục Mở rộng)
 docker compose exec namenode hdfs dfs -ls /data
 
 # 4. Khởi động Spark Master + 3 Worker
@@ -106,7 +111,7 @@ Ngoài bài chính (Beauty, khoảng 2 triệu đánh giá), repo có thêm note
 4. **Nếu vẫn thiếu bộ nhớ**, thử thêm `numUserBlocks=30, numItemBlocks=30` vào `ALS(...)` ở Bước 10 để mỗi task nhẹ hơn, hoặc lấy mẫu dữ liệu nhỏ hơn ở Bước 4.
 5. Theo dõi tại http://localhost:4040 (tab **Executors**): nếu thấy nhiều executor ở trạng thái *Dead* và cột *Failed Tasks* tăng, tức là vẫn thiếu bộ nhớ. Hãy dừng kernel để trả core cho cụm.
 
-Trước khi chạy, tải `ratings_Movies_and_TV.csv` (178,8 MB) từ https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/ratings_Movies_and_TV.csv và chép vào thư mục `data/` (trang gốc của bộ dữ liệu Amazon hiện ở https://mcauleylab.ucsd.edu/public_datasets/data/amazon/). File này **không có trong repo** vì vượt giới hạn 100 MB mỗi file của GitHub. Sau đó đưa lên HDFS bằng lệnh `put` thứ hai ở bước 3. Điểm `regParam=0.5`, `rank=10` trong notebook lấy từ kết quả thử trên Beauty, chưa được tinh chỉnh riêng cho tập này.
+Trước khi chạy, tải `ratings_Movies_and_TV.csv` (178,8 MB) về `data/` bằng lệnh ở bước 0 (link trực tiếp: https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/ratings_Movies_and_TV.csv; trang gốc của bộ dữ liệu Amazon hiện ở https://mcauleylab.ucsd.edu/public_datasets/data/amazon/). Sau đó đưa lên HDFS bằng lệnh `put` thứ hai ở bước 3. Điểm `regParam=0.5`, `rank=10` trong notebook lấy từ kết quả thử trên Beauty, chưa được tinh chỉnh riêng cho tập này.
 
 ## Tắt cụm
 
@@ -121,5 +126,6 @@ docker compose down -v     # tắt và xóa luôn dữ liệu HDFS (phải làm 
 - **Bước 2 báo lỗi vì đã định dạng**: bình thường nếu NameNode đã được định dạng trước đó, bỏ qua.
 - **`put` báo file đã tồn tại**: dữ liệu đã nằm trên HDFS, không cần đưa lên lại.
 - **Notebook báo `PATH_NOT_FOUND ... hdfs://namenode:9000/data/ratings_Beauty.csv`**: HDFS chưa có dữ liệu (ví dụ sau `docker compose down -v`). Chạy lại 2 lệnh `hdfs dfs -mkdir` và `hdfs dfs -put` ở bước 3.
+- **`put` báo `No such file or directory` cho file CSV**: bạn chưa tải dữ liệu về `data/`, hãy chạy bước 0.
 - **Bước huấn luyện ALS chạy rất lâu, http://localhost:8080 không mở được, lệnh `docker` bị treo**: máy thiếu RAM. Xem mục "Cấp 12 GB RAM cho Docker" ở trên.
 - **Notebook đứng ở "waiting for resources"**: kiểm tra http://localhost:8080 xem đủ 3 Worker ở trạng thái ALIVE, và không còn ứng dụng cũ giữ core (chạy `spark.stop()` ở cuối notebook).
