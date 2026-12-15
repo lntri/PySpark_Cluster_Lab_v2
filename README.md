@@ -106,7 +106,7 @@ Ngoài bài chính (Beauty, khoảng 2 triệu đánh giá), repo có thêm note
 4. **Nếu vẫn thiếu bộ nhớ**, thử thêm `numUserBlocks=30, numItemBlocks=30` vào `ALS(...)` ở Bước 10 để mỗi task nhẹ hơn, hoặc lấy mẫu dữ liệu nhỏ hơn ở Bước 4.
 5. Theo dõi tại http://localhost:4040 (tab **Executors**): nếu thấy nhiều executor ở trạng thái *Dead* và cột *Failed Tasks* tăng, tức là vẫn thiếu bộ nhớ. Hãy dừng kernel để trả core cho cụm.
 
-Trước khi chạy, tải `ratings_Movies_and_TV.csv` (178,8 MB) từ trang dữ liệu Amazon (http://jmcauley.ucsd.edu/data/amazon/) và chép vào thư mục `data/`. File này **không có trong repo** vì vượt giới hạn 100 MB mỗi file của GitHub. Sau đó đưa lên HDFS bằng lệnh `put` thứ hai ở bước 3. Điểm `regParam=0.5`, `rank=10` trong notebook lấy từ kết quả thử trên Beauty, chưa được tinh chỉnh riêng cho tập này.
+Trước khi chạy, tải `ratings_Movies_and_TV.csv` (178,8 MB) từ https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/ratings_Movies_and_TV.csv và chép vào thư mục `data/` (trang gốc của bộ dữ liệu Amazon hiện ở https://mcauleylab.ucsd.edu/public_datasets/data/amazon/). File này **không có trong repo** vì vượt giới hạn 100 MB mỗi file của GitHub. Sau đó đưa lên HDFS bằng lệnh `put` thứ hai ở bước 3. Điểm `regParam=0.5`, `rank=10` trong notebook lấy từ kết quả thử trên Beauty, chưa được tinh chỉnh riêng cho tập này.
 
 ## Tắt cụm
 
