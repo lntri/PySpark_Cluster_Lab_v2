@@ -1,6 +1,6 @@
 # PySpark Cluster Lab v2
 
-Bài thực hành môn **Big Data in Machine Learning** (TTTH): dựng cụm **Spark 4.3.0 (Standalone) + HDFS (Hadoop 3.5.0)** bằng Docker Compose, rồi chạy bài toán gợi ý sản phẩm (ALS) trên bộ dữ liệu Amazon Beauty bằng JupyterLab.
+Bài thực hành môn **Big Data in Machine Learning** (TTTH): dựng cụm **Spark 4.3.0 (Standalone) + HDFS (Hadoop 3.5.0)** bằng Docker Compose, rồi chạy bài toán gợi ý sản phẩm (ALS) trên bộ dữ liệu Amazon bằng JupyterLab. Bài chính dùng bộ **Beauty** (khoảng 2 triệu đánh giá); có thêm notebook mở rộng cho bộ **Movies and TV** (khoảng 4,6 triệu đánh giá, cần cấu hình mạnh hơn, xem mục "Mở rộng" bên dưới).
 
 Cụm gồm 9 container: 1 NameNode, 2 DataNode, 1 Spark Master, 3 Worker, 1 JupyterLab (Driver). Mọi cổng chỉ mở trên `127.0.0.1`.
 
