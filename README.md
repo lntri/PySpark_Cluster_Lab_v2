@@ -72,6 +72,8 @@ docker compose up -d jupyter
 
 Sau đó mở JupyterLab và chạy notebook `Ex2_Recommendation_Project_Beauty_v2.ipynb`.
 
+**Thời gian chạy:** toàn bộ notebook mất khoảng 30 phút trên máy thử nghiệm (Docker 12 GB RAM, 8 CPU, 3 Worker). Trong đó huấn luyện ALS (Bước 10) khoảng 3 phút, còn **Bước 13 mất khoảng 20 phút** vì tính top 5 gợi ý cho *tất cả* khoảng 1,03 triệu người dùng (Spark phải tính điểm cho khoảng 301 tỷ cặp người dùng và sản phẩm). Đây là bước chạy lâu nhất, không phải bị treo: hãy theo dõi tiến trình tại http://localhost:4040 (tab **Jobs** và **Stages**). Máy yếu hơn sẽ lâu hơn.
+
 ### Kiểm tra dữ liệu trên giao diện NameNode (port 9870)
 
 Sau bước 3, bạn có thể xem file trong HDFS bằng trình duyệt thay cho lệnh `hdfs dfs -ls`:
@@ -113,6 +115,8 @@ Ngoài bài chính (Beauty, khoảng 2 triệu đánh giá), repo có thêm note
 
 Trước khi chạy, tải `ratings_Movies_and_TV.csv` (178,8 MB) về `data/` bằng lệnh ở bước 0 (link trực tiếp: https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/ratings_Movies_and_TV.csv; trang gốc của bộ dữ liệu Amazon hiện ở https://mcauleylab.ucsd.edu/public_datasets/data/amazon/). Sau đó đưa lên HDFS bằng lệnh `put` thứ hai ở bước 3. Điểm `regParam=0.5`, `rank=10` trong notebook lấy từ kết quả thử trên Beauty, chưa được tinh chỉnh riêng cho tập này.
 
+**Khác với bài Beauty:** Bước 13 của notebook Movies and TV chỉ gợi ý top 5 cho **1.000 người dùng chấm điểm nhiều nhất** (`recommendForUserSubset`), không tính cho tất cả người dùng. Với khoảng 2,09 triệu người dùng và 201 nghìn sản phẩm, phép tính cho toàn bộ người dùng lớn hơn Beauty nhiều lần (khoảng 420 tỷ cặp, so với 301 tỷ), nên sẽ rất lâu trên cụm này. Bạn có thể tự thay bằng `recommendForAllUsers(5)` như trong notebook Beauty nếu máy đủ mạnh.
+
 ## Tắt cụm
 
 ```bash
@@ -128,4 +132,5 @@ docker compose down -v     # tắt và xóa luôn dữ liệu HDFS (phải làm 
 - **Notebook báo `PATH_NOT_FOUND ... hdfs://namenode:9000/data/ratings_Beauty.csv`**: HDFS chưa có dữ liệu (ví dụ sau `docker compose down -v`). Chạy lại 2 lệnh `hdfs dfs -mkdir` và `hdfs dfs -put` ở bước 3.
 - **`put` báo `No such file or directory` cho file CSV**: bạn chưa tải dữ liệu về `data/`, hãy chạy bước 0.
 - **Bước huấn luyện ALS chạy rất lâu, http://localhost:8080 không mở được, lệnh `docker` bị treo**: máy thiếu RAM. Xem mục "Cấp 12 GB RAM cho Docker" ở trên.
+- **Bước 13 chạy rất lâu (khoảng 20 phút với bài Beauty), thanh tiến trình đứng ở một Stage**: bình thường, Spark đang tính gợi ý cho tất cả người dùng. Mở http://localhost:4040, tab **Stages** để xem số task đã xong tăng dần. Chỉ cần lo khi các executor chuyển sang *Dead* (tab **Executors**), khi đó là thiếu bộ nhớ.
 - **Notebook đứng ở "waiting for resources"**: kiểm tra http://localhost:8080 xem đủ 3 Worker ở trạng thái ALIVE, và không còn ứng dụng cũ giữ core (chạy `spark.stop()` ở cuối notebook).
