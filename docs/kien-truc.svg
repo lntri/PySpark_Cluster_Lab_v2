@@ -21,7 +21,7 @@
 
   <!-- Mạng Docker -->
   <rect x="40" y="190" width="880" height="470" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="7 5"/>
-  <text x="55" y="212" font-size="13" font-weight="700" fill="#1d4ed8">Mạng Docker (docker compose, 9 container)</text>
+  <text x="55" y="212" font-size="13" font-weight="700" fill="#1d4ed8">Mạng Docker (docker compose, 8 container)</text>
 
   <line x1="480" y1="130" x2="480" y2="225" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
   <text x="490" y="172" font-size="11.5" fill="#475569">mở notebook, xem giao diện web</text>
